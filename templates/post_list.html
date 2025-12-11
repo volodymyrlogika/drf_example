@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    
+<h1>Posts</h1>
+
+<div id="post-list">
+    <!-- Тут буде список постів на JavaScript підвантажуватися -->
+
+   
+</div>
+<button type="button" class="btn btn-primary" id="loadMore"> Завантажити ще</button>
+
+
+<script>
+
+    let currentPage = 1; // Поточна сторінка для пагінації
+    async function fetchPosts() {
+        const response = await fetch(`/api/posts/?page=${currentPage}`); // Запит на сервер для отримання постів
+        const posts = await response.json(); // Парсинг JSON відповіді
+
+        const postListDiv = document.getElementById('post-list');
+        posts.results.forEach(post => { //додаємо пости на сторінку
+            let postCard = `
+                <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">${post.title}</h5>
+                    <p class="card-text">${post.content}</p>
+                    <p class="card-text"><small class="text-body-secondary">Last updated ${post.updated_at}</small></p>
+                </div>
+                <img src="..." class="card-img-bottom" alt="...">
+                </div>
+            `;
+            postListDiv.innerHTML += postCard;
+        });
+
+        currentPage++; // Збільшуємо номер сторінки для наступного запиту
+        if (!posts.next){
+            document.getElementById('loadMore').style.display = 'none';
+        }
+    }
+    // Викликаємо функцію для отримання постів при завантаженні сторінки
+    document.addEventListener('DOMContentLoaded', function() {
+        fetchPosts();
+
+        document.getElementById('loadMore').onclick = fetchPosts;
+
+    });
+
+</script>
+
+{% endblock content %}
